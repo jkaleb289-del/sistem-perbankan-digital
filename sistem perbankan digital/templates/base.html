@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>{% block title %}Bankaselole{% endblock %} · Bankaselole</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% if session.get('id_akun') %}
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('auth.index') }}">
+      <span class="brand-mark">B</span>
+      <span>Bankaselole<small> DIGITAL BANKING</small></span>
+    </a>
+    <div class="side-label">MENU UTAMA</div>
+    {% if session.get('role') == 'staff' %}
+      <a class="nav-link {% if request.endpoint == 'admin.admin_dashboard' %}active{% endif %}" href="{{ url_for('admin.admin_dashboard') }}"><span class="nav-icon">▦</span> Ringkasan</a>
+      <a class="nav-link {% if request.endpoint == 'admin.admin_manage' %}active{% endif %}" href="{{ url_for('admin.admin_manage') }}"><span class="nav-icon">♙</span> Pengelolaan</a>
+      <a class="nav-link {% if request.endpoint == 'admin.audit_log' %}active{% endif %}" href="{{ url_for('admin.audit_log') }}"><span class="nav-icon">◷</span> Audit log</a>
+    {% else %}
+      <a class="nav-link {% if request.endpoint == 'customers.customer_dashboard' %}active{% endif %}" href="{{ url_for('customers.customer_dashboard') }}"><span class="nav-icon">▦</span> Beranda</a>
+      <a class="nav-link" href="{{ url_for('customers.customer_dashboard') }}#transfer"><span class="nav-icon">↗</span> Transfer</a>
+      <a class="nav-link" href="{{ url_for('customers.customer_dashboard') }}#riwayat"><span class="nav-icon">◷</span> Riwayat transaksi</a>
+    {% endif %}
+    <div class="sidebar-bottom">
+      <div class="profile">
+        <div class="avatar">{{ session.get('nama', 'B')[0]|upper }}</div>
+        <div class="profile-copy"><strong>{{ session.get('nama') }}</strong><span>{{ 'Administrator' if session.get('role') == 'staff' else 'Nasabah' }}</span></div>
+      </div>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="logout-button" type="submit"><span>↪</span> Keluar</button>
+      </form>
+    </div>
+  </aside>
+{% endif %}
+<main class="{% if session.get('id_akun') %}main-content{% else %}login-main{% endif %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack">
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

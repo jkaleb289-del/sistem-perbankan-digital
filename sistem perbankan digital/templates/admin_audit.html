@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Audit Log{% endblock %}
+{% block content %}
+<header class="topbar">
+  <div><span class="breadcrumb">BANKASELOLE <span>/</span> ADMIN</span><h1>Audit log</h1><p>Catatan tindakan nasabah dan staf; kata sandi dan nilai data pribadi tidak disimpan di sini.</p></div>
+  <div class="topbar-right"><a class="button button-light" href="{{ url_for('admin.admin_manage') }}">Kembali ke pengelolaan</a></div>
+</header>
+<section class="panel">
+  <div class="panel-heading"><div><h2>Aktivitas tercatat</h2><p>Urutan terbaru lebih dulu · halaman {{ page }} dari {{ pages }}</p></div></div>
+  <div class="table-wrap"><table><thead><tr><th>WAKTU</th><th>PELAKU</th><th>AKSI</th><th>OBJEK</th><th>CATATAN</th></tr></thead><tbody>
+    {% for item in entries %}
+      <tr><td>{{ item.created_at|tanggal }}</td><td>{{ item.actor_username }}<small class="block-small">{{ item.actor_role|title }}</small></td><td>{{ item.action|replace('_', ' ')|title }}</td><td>{{ item.target_type or '—' }}{% if item.target_id %} #{{ item.target_id }}{% endif %}</td><td>{{ item.details or '—' }}</td></tr>
+    {% else %}<tr><td colspan="5" class="empty-state">Belum ada aktivitas tercatat.</td></tr>{% endfor %}
+  </tbody></table></div>
+  <nav class="pagination" aria-label="Navigasi audit log">
+    {% if page > 1 %}<a class="button button-light" href="{{ url_for('admin.audit_log', page=page - 1) }}">← Lebih baru</a>{% endif %}
+    {% if page < pages %}<a class="button button-light" href="{{ url_for('admin.audit_log', page=page + 1) }}">Lebih lama →</a>{% endif %}
+  </nav>
+</section>
+{% endblock %}

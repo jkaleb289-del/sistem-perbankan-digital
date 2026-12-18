@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Daftar Nasabah{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block content %}
+<section class="login-layout">
+  <div class="login-story">
+    <a class="brand brand-on-dark" href="{{ url_for('auth.login') }}">
+      <span class="brand-mark">B</span>
+      <span>Bankaselole<small> DIGITAL BANKING</small></span>
+    </a>
+    <div class="story-content">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> MULAI PERJALANAN ANDA</div>
+      <h1>Satu langkah<br>menuju <em>lebih mudah.</em></h1>
+      <p>Daftarkan data diri Anda untuk membuat akun dan rekening Bankaselole.</p>
+      <div class="story-orbit"><div class="orbit-card"><span class="orbit-icon">▣</span><div><small>Rekening reguler</small><strong>Saldo awal Rp 50.000</strong></div><span class="orbit-check">✓</span></div></div>
+    </div>
+    <div class="story-footer">© 2026 Bankaselole · Perbankan lebih dekat</div>
+  </div>
+  <div class="login-panel register-panel">
+    <div class="login-box register-box">
+      <div class="mobile-brand"><span class="brand-mark">B</span> Bankaselole</div>
+      <span class="welcome-tag">PENDAFTARAN NASABAH</span>
+      <h2>Buat akun Anda</h2>
+      <p class="muted">Lengkapi data diri dan daftar dokumen untuk proses pemeriksaan admin.</p>
+      <form method="post" action="{{ url_for('auth.register') }}" class="register-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="register-fields">
+          <div class="field-wide">
+            <label for="nama">Nama lengkap</label>
+            <input id="nama" name="nama" maxlength="100" autocomplete="name" placeholder="Sesuai identitas" value="{{ request.form.get('nama', '') }}" required>
+          </div>
+          <div>
+            <label for="nik">NIK</label>
+            <input id="nik" name="nik" inputmode="numeric" pattern="[0-9]{16}" maxlength="16" placeholder="16 angka" value="{{ request.form.get('nik', '') }}" required>
+          </div>
+          <div>
+            <label for="no_telepon">Nomor telepon</label>
+            <input id="no_telepon" name="no_telepon" type="tel" inputmode="numeric" pattern="[0-9]{8,15}" maxlength="15" autocomplete="tel" placeholder="Contoh: 081234567890" value="{{ request.form.get('no_telepon', '') }}" required>
+          </div>
+          <div class="field-wide">
+            <label for="alamat">Alamat</label>
+            <textarea id="alamat" name="alamat" maxlength="5000" autocomplete="street-address" rows="2" placeholder="Alamat tempat tinggal" required>{{ request.form.get('alamat', '') }}</textarea>
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" maxlength="100" autocomplete="email" placeholder="nama@email.com" value="{{ request.form.get('email', '') }}" required>
+          </div>
+          <div>
+            <label for="tanggal_lahir">Tanggal lahir</label>
+            <input id="tanggal_lahir" name="tanggal_lahir" type="date" autocomplete="bday" value="{{ request.form.get('tanggal_lahir', '') }}" required>
+          </div>
+          <div class="field-wide">
+            <label for="username">Username</label>
+            <input id="username" name="username" minlength="3" maxlength="50" pattern="[A-Za-z0-9_.-]{3,50}" autocomplete="username" placeholder="3–50 karakter: huruf, angka, titik, _ atau -" value="{{ request.form.get('username', '') }}" required>
+          </div>
+          <div>
+            <label for="password">Kata sandi</label>
+            <input id="password" name="password" type="password" minlength="10" autocomplete="new-password" placeholder="Minimal 10 karakter" required>
+          </div>
+          <div>
+            <label for="password_confirmation">Ulangi kata sandi</label>
+            <input id="password_confirmation" name="password_confirmation" type="password" minlength="10" autocomplete="new-password" placeholder="Ketik ulang kata sandi" required>
+          </div>
+        </div>
+        <fieldset class="document-checklist">
+          <legend>Dokumen yang akan ditunjukkan untuk verifikasi</legend>
+          <label><input type="checkbox" name="dokumen" value="KTP" required> KTP (wajib)</label>
+          <label><input type="checkbox" name="dokumen" value="Kartu Keluarga"> Kartu Keluarga</label>
+          <label><input type="checkbox" name="dokumen" value="Bukti alamat"> Bukti alamat</label>
+          <label><input type="checkbox" name="dokumen" value="Bukti penghasilan"> Bukti penghasilan</label>
+          <label><input type="checkbox" name="dokumen" value="Dokumen pendukung lainnya"> Dokumen pendukung lainnya</label>
+          <label class="other-document">Nama dokumen lainnya (opsional)<input name="dokumen_lainnya" maxlength="100" placeholder="Contoh: surat keterangan kerja"></label>
+        </fieldset>
+        <p class="registration-note">Berkas KTP/dokumen tidak diunggah atau disimpan di aplikasi ini. Tunjukkan dokumen aslinya kepada admin. Pendaftaran dan pembukaan rekening menunggu verifikasi. Saldo awal Rp 50.000 saat disetujui adalah nilai demo, bukan setoran uang nyata.</p>
+        <button class="button button-primary button-wide" type="submit">Ajukan pendaftaran <span>→</span></button>
+      </form>
+      <p class="register-prompt">Sudah punya akun? <a href="{{ url_for('auth.login') }}">Masuk di sini</a></p>
+    </div>
+    <div class="login-copyright">Bankaselole · Layanan perbankan digital</div>
+  </div>
+</section>
+{% endblock %}

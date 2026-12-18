@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Masuk{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block content %}
+<section class="login-layout">
+  <div class="login-story">
+    <a class="brand brand-on-dark" href="{{ url_for('auth.login') }}">
+      <span class="brand-mark">B</span>
+      <span>Bankaselole<small> DIGITAL BANKING</small></span>
+    </a>
+    <div class="story-content">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> PERBANKAN DALAM GENGGAMAN</div>
+      <h1>Urus keuangan<br>jadi lebih <em>mudah.</em></h1>
+      <p>Pengalaman perbankan digital yang aman, praktis, dan selalu dekat dengan kebutuhan Anda.</p>
+      <div class="story-orbit"><div class="orbit-card"><span class="orbit-icon">↗</span><div><small>Transfer instan</small><strong>Aman &amp; praktis</strong></div><span class="orbit-check">✓</span></div></div>
+    </div>
+    <div class="story-footer">© 2026 Bankaselole · Perbankan lebih dekat</div>
+  </div>
+  <div class="login-panel">
+    <div class="login-box">
+      <div class="mobile-brand"><span class="brand-mark">B</span> Bankaselole</div>
+      <span class="welcome-tag">SELAMAT DATANG</span>
+      <h2>Masuk ke akun Anda</h2>
+      <p class="muted">Gunakan username dan kata sandi yang terdaftar.</p>
+      <form method="post" class="login-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" placeholder="Masukkan username" required autofocus>
+        <label for="password">Kata sandi</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
+        <button class="button button-primary button-wide" type="submit">Masuk dengan aman <span>→</span></button>
+      </form>
+      <div class="secure-note"><span>⌑</span> Koneksi Anda dilindungi dan dienkripsi</div>
+      <p class="register-prompt">Belum punya akun nasabah? <a href="{{ url_for('auth.register') }}">Daftar sekarang</a></p>
+    </div>
+    <div class="login-copyright">Bankaselole · Layanan perbankan digital</div>
+  </div>
+</section>
+{% endblock %}

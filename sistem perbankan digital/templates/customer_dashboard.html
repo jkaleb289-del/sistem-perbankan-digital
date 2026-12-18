@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Beranda Nasabah{% endblock %}
+{% block content %}
+<header class="topbar">
+  <div><span class="breadcrumb">BANKASELOLE <span>/</span> NASABAH</span><h1>Selamat datang, {{ session.get('nama') }}</h1><p>Berikut ringkasan rekening dan aktivitas keuangan Anda.</p></div>
+  <div class="topbar-right"><span class="today-chip"><span class="live-dot"></span> Layanan tersedia</span><div class="avatar avatar-small">{{ session.get('nama', 'N')[0]|upper }}</div></div>
+</header>
+<section class="customer-hero">
+  <div class="hero-copy"><span class="hero-label"><span>◈</span> TOTAL SALDO ANDA</span><strong>{{ total_saldo|rupiah }}</strong><p>Saldo dari seluruh rekening Anda</p><div class="hero-decoration">B</div></div>
+  <div class="hero-side"><span class="hero-side-icon">↗</span><div><strong>Transfer dengan mudah</strong><span>Kirim dana ke rekening Bankaselole secara aman.</span></div><a href="#transfer" class="button button-light">Mulai transfer <span>→</span></a></div>
+</section>
+<section class="section-block">
+  <div class="section-heading"><div><h2>Rekening saya</h2><p>Daftar rekening yang terhubung ke akun Anda</p></div><span class="count-pill">{{ accounts|length }} rekening</span></div>
+  <div class="account-grid">
+    {% for account in accounts %}
+      <article class="account-card"><div class="account-card-top"><div class="account-icon">▣</div><span class="status-chip {% if account.status|lower == 'aktif' %}status-ok{% else %}status-pending{% endif %}">{{ account.status|title }}</span></div><span class="account-type">{{ account.nama_jenis|title }}</span><strong class="account-number">{{ account.nomer_rekening }}</strong><span class="account-balance-label">Saldo tersedia</span><strong class="account-balance">{{ account.saldo|rupiah }}</strong></article>
+    {% else %}
+      <div class="panel empty-state">Belum ada rekening untuk akun ini.</div>
+    {% endfor %}
+  </div>
+</section>
+<div class="customer-lower">
+  <section class="panel transaction-panel" id="riwayat">
+    <div class="panel-heading"><div><h2>Transaksi terakhir</h2><p>Aktivitas terbaru dari rekening Anda</p></div></div>
+    <div class="activity-list">
+      {% for item in transactions %}
+        <div class="activity-row"><div class="activity-icon {% if 'masuk' in item.jenis_transaksi or 'setor' in item.jenis_transaksi %}positive{% else %}neutral{% endif %}">{% if 'masuk' in item.jenis_transaksi or 'setor' in item.jenis_transaksi %}↓{% else %}↗{% endif %}</div><div class="activity-copy"><strong>{{ item.jenis_transaksi|replace('_', ' ')|title }}</strong><span>{{ item.keterangan }} · {{ item.nomer_rekening }}</span></div><div class="activity-value"><strong>{{ item.jumlah|rupiah }}</strong><span>{{ item.tanggal_transaksi|tanggal }}</span></div></div>
+      {% else %}
+        <div class="empty-state">Belum ada transaksi.</div>
+      {% endfor %}
+    </div>
+  </section>
+  <div class="customer-side">
+    <section class="panel transfer-panel" id="transfer">
+      <div class="panel-heading"><div><h2>Transfer dana</h2><p>Transfer antar rekening Bankaselole</p></div><span class="transfer-mark">↗</span></div>
+      <form method="post" action="{{ url_for('customers.transfer') }}" class="transfer-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="rekening_asal">Rekening sumber</label>
+        <select id="rekening_asal" name="rekening_asal" required>
+          {% for account in accounts if account.status|lower == 'aktif' %}
+            <option value="{{ account.id_rekening }}">{{ account.nomer_rekening }} · {{ account.saldo|rupiah }}</option>
+          {% endfor %}
+        </select>
+        <label for="rekening_tujuan">Nomor rekening tujuan</label>
+        <input id="rekening_tujuan" name="rekening_tujuan" inputmode="numeric" maxlength="20" placeholder="Contoh: 1000000003" required>
+        <label for="jumlah">Jumlah transfer</label>
+        <div class="money-input"><span>Rp</span><input id="jumlah" name="jumlah" type="number" min="0.01" step="0.01" placeholder="0" required></div>
+        <p class="form-hint">Saldo minimum rekening tetap harus tersedia setelah transfer.</p>
+        <button class="button button-primary button-wide" type="submit" {% if not accounts %}disabled{% endif %}>Konfirmasi transfer <span>→</span></button>
+      </form>
+    </section>
+    <section class="panel loan-panel">
+      <div class="panel-heading"><div><h2>Pinjaman saya</h2><p>Informasi pengajuan pinjaman</p></div></div>
+      {% for loan in loans %}
+        <div class="loan-row"><div class="loan-copy"><strong>{{ loan.jumlah_pinjaman|rupiah }}</strong><span>{{ loan.tenor }} bulan · {{ loan.tanggal_pinjaman }}</span></div><span class="status-chip {% if loan.status_pinjaman|lower == 'disetujui' %}status-ok{% else %}status-pending{% endif %}">{{ loan.status_pinjaman|title }}</span></div>
+      {% else %}
+        <div class="empty-state">Belum ada pinjaman.</div>
+      {% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

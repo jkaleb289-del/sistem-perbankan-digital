@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Admin{% endblock %}
+{% block content %}
+<header class="topbar">
+  <div><span class="breadcrumb">BANKASELOLE <span>/</span> ADMIN</span><h1>Ringkasan</h1><p>Pantau aktivitas dan kondisi layanan bank hari ini.</p></div>
+  <div class="topbar-right"><a class="button button-primary" href="{{ url_for('admin.admin_manage') }}">Pengelolaan admin <span>→</span></a><span class="today-chip"><span class="live-dot"></span> Sistem aktif</span><div class="avatar avatar-small">{{ session.get('nama', 'A')[0]|upper }}</div></div>
+</header>
+{% if stats.pendaftaran_menunggu %}
+<section class="review-banner"><span>{{ stats.pendaftaran_menunggu }} pendaftaran menunggu pemeriksaan dokumen.</span><a class="button button-primary" href="{{ url_for('admin.admin_manage') }}#pendaftaran">Tinjau sekarang <span>→</span></a></section>
+{% endif %}
+<section class="stats-grid">
+  <article class="stat-card"><div class="stat-icon icon-blue">♙</div><span class="stat-label">Total nasabah</span><strong>{{ stats.total_nasabah }}</strong><small>Nasabah terdaftar</small></article>
+  <article class="stat-card"><div class="stat-icon icon-green">▣</div><span class="stat-label">Rekening aktif</span><strong>{{ stats.rekening_aktif }}</strong><small>Rekening berstatus aktif</small></article>
+  <article class="stat-card"><div class="stat-icon icon-violet">◈</div><span class="stat-label">Total saldo tersimpan</span><strong class="stat-money">{{ stats.total_saldo|rupiah }}</strong><small>Akumulasi rekening aktif</small></article>
+  <article class="stat-card"><div class="stat-icon icon-orange">◷</div><span class="stat-label">Pinjaman menunggu</span><strong>{{ stats.pinjaman_menunggu }}</strong><small>Perlu ditinjau</small></article>
+</section>
+<section class="panel">
+  <div class="panel-heading"><div><h2>Nasabah</h2><p>Ringkasan rekening dan saldo nasabah</p></div><span class="count-pill">{{ customers|length }} nasabah</span></div>
+  <div class="table-wrap"><table><thead><tr><th>NASABAH</th><th>KONTAK</th><th>REKENING</th><th>TOTAL SALDO</th></tr></thead><tbody>
+    {% for customer in customers %}
+      <tr><td><div class="table-person"><div class="avatar avatar-table">{{ customer.nama[0]|upper }}</div><div><strong>{{ customer.nama }}</strong><small>ID #{{ customer.id_nasabah }}</small></div></div></td><td><span>{{ customer.email }}</span><small class="block-small">{{ customer.no_telepon }}</small></td><td>{{ customer.jumlah_rekening }}</td><td class="amount">{{ customer.total_saldo|rupiah }}</td></tr>
+    {% else %}
+      <tr><td colspan="4" class="empty-state">Belum ada data nasabah.</td></tr>
+    {% endfor %}
+  </tbody></table></div>
+</section>
+<div class="two-columns">
+  <section class="panel">
+    <div class="panel-heading"><div><h2>Transaksi terbaru</h2><p>Aktivitas rekening terkini</p></div></div>
+    <div class="activity-list">
+      {% for item in recent %}
+        <div class="activity-row"><div class="activity-icon {% if 'masuk' in item.jenis_transaksi or 'setor' in item.jenis_transaksi %}positive{% else %}neutral{% endif %}">{% if 'masuk' in item.jenis_transaksi or 'setor' in item.jenis_transaksi %}↓{% else %}↗{% endif %}</div><div class="activity-copy"><strong>{{ item.nama }}</strong><span>{{ item.jenis_transaksi|replace('_', ' ')|title }} · {{ item.nomer_rekening }}</span></div><div class="activity-value"><strong>{{ item.jumlah|rupiah }}</strong><span>{{ item.tanggal_transaksi|tanggal }}</span></div></div>
+      {% else %}
+        <div class="empty-state">Belum ada transaksi.</div>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><div><h2>Pinjaman</h2><p>Permohonan dan status pinjaman</p></div></div>
+    <div class="loan-list">
+      {% for loan in loans %}
+        <div class="loan-row"><div class="loan-copy"><strong>{{ loan.nama }}</strong><span>{{ loan.tenor }} bulan · {{ loan.bunga }}% bunga</span></div><div class="loan-right"><strong>{{ loan.jumlah_pinjaman|rupiah }}</strong><span class="status-chip {% if loan.status_pinjaman|lower == 'disetujui' %}status-ok{% else %}status-pending{% endif %}">{{ loan.status_pinjaman|title }}</span></div></div>
+      {% else %}
+        <div class="empty-state">Belum ada data pinjaman.</div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
